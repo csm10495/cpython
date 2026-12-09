@@ -2471,6 +2471,26 @@ class TestMain(ReplTestCase):
             self.assertNotIn("sleep", history)
             self.assertNotIn("quit", history)
 
+    def test_history_keeps_first_entry_on_exit(self):
+        env = os.environ.copy()
+        env.pop("PYTHON_BASIC_REPL", None)
+
+        with tempfile.NamedTemporaryFile() as hfile:
+            env["PYTHON_HISTORY"] = hfile.name
+
+            commands = "x = 10\ny = 3\nexit()\n"
+            output, exit_code = self.run_repl(commands, env=env)
+            self.assertEqual(exit_code, 0)
+            history = pathlib.Path(hfile.name).read_text().splitlines()
+            self.assertEqual(history, ["x = 10", "y = 3", "exit()"])
+
+            commands = "z = 1\nexit()\n"
+            output, exit_code = self.run_repl(commands, env=env)
+            self.assertEqual(exit_code, 0)
+            history = pathlib.Path(hfile.name).read_text().splitlines()
+            self.assertEqual(history, ["x = 10", "y = 3", "exit()",
+                                       "z = 1", "exit()"])
+
     def test_keyboard_interrupt_after_isearch(self):
         output, exit_code = self.run_repl("\x12\x03exit\n")
         self.assertEqual(exit_code, 0)

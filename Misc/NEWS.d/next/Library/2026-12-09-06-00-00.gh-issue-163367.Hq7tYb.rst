@@ -1,0 +1,2 @@
+Fix the :term:`REPL` dropping the first entry from the history file on exit
+when the last statement (such as ``exit()``) was not yet appended to it.

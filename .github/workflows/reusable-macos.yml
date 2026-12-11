@@ -40,6 +40,16 @@ jobs:
         persist-credentials: false
     - name: Runner image version
       run: echo "IMAGE_OS_VERSION=${ImageOS}-${ImageVersion}" >> "$GITHUB_ENV"
+    - name: Install bottled OpenSSL 3.5.8 on Intel
+      if: inputs.os == 'macos-26-intel'
+      run: |
+        brew tap --force homebrew/core
+        curl --fail --location --retry 3 \
+          https://raw.githubusercontent.com/Homebrew/homebrew-core/81edf80fb4337368e7eff936f23feabeda7c51fb/Formula/o/openssl@3.5.rb \
+          --output "$(brew --repository homebrew/core)/Formula/o/openssl@3.5.rb"
+        brew install --force-bottle openssl@3.5
+        brew pin openssl@3.5
+        "$(brew --prefix openssl@3.5)/bin/openssl" version
     - name: Install Homebrew dependencies
       run: |
         brew bundle --verbose --file=Misc/Brewfile

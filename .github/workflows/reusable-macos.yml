@@ -29,6 +29,7 @@ jobs:
       HOMEBREW_NO_INSTALL_CLEANUP: 1
       HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: 1
       PYTHONSTRICTEXTENSIONBUILD: 1
+      HOMEBREW_MAKE_JOBS: 8
       TERM: linux
     steps:
     - uses: actions/checkout@v7.0.1

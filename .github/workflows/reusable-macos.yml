@@ -38,16 +38,7 @@ jobs:
       run: echo "IMAGE_OS_VERSION=${ImageOS}-${ImageVersion}" >> "$GITHUB_ENV"
     - name: Install Homebrew dependencies
       run: |
-        for i in $(seq 1 5); do
-          if ! timeout 300 brew bundle --file=Misc/Brewfile; then
-            if [ $i -lt 5 ]; then
-              echo "Retrying in 5 seconds..."
-              sleep 5
-            fi
-          else
-            break
-          fi
-        done
+        brew bundle --verbose --file=Misc/Brewfile
         brew install make
     - name: Configure CPython
       run: |

@@ -26,7 +26,7 @@ jobs:
     env:
       HOMEBREW_NO_ANALYTICS: 1
       HOMEBREW_NO_AUTO_UPDATE: 1
-      # Use the local formula for the Intel OpenSSL bottle pin.
+      # Use archived Intel formulae instead of the current API.
       HOMEBREW_NO_INSTALL_FROM_API: ${{ inputs.os == 'macos-26-intel' && '1' || '' }}
       HOMEBREW_NO_INSTALL_CLEANUP: 1
       HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: 1
@@ -40,20 +40,20 @@ jobs:
         persist-credentials: false
     - name: Runner image version
       run: echo "IMAGE_OS_VERSION=${ImageOS}-${ImageVersion}" >> "$GITHUB_ENV"
-    - name: Install bottled OpenSSL 3.5.8 on Intel
+    - name: Install bottled Homebrew dependencies on Intel
       if: inputs.os == 'macos-26-intel'
       run: |
+        set -o pipefail
         core="$(brew --repository)/Library/Taps/homebrew/homebrew-core"
         if [ ! -d "$core/.git" ]; then
-          git clone --depth 1 https://github.com/Homebrew/homebrew-core "$core"
+          git init "$core"
+          git -C "$core" remote add origin https://github.com/Homebrew/homebrew-core
         fi
-        curl --fail --location --retry 3 \
-          https://raw.githubusercontent.com/Homebrew/homebrew-core/81edf80fb4337368e7eff936f23feabeda7c51fb/Formula/o/openssl@3.5.rb \
-          --output "$core/Formula/o/openssl@3.5.rb"
-        rm -f "$core/Aliases/openssl@3.5"
-        brew install --force-bottle openssl@3.5
-        brew pin openssl@3.5
-        "$(brew --prefix openssl@3.5)/bin/openssl" version
+        # This 2026-08-25 snapshot has bottles for the full dependency set.
+        git -C "$core" fetch --depth 1 origin 81edf80fb4337368e7eff936f23feabeda7c51fb
+        git -C "$core" checkout --detach FETCH_HEAD
+        brew bundle list --brews --file=Misc/Brewfile | xargs brew install --force-bottle make
+        brew bundle list --brews --file=Misc/Brewfile | xargs brew pin make
     - name: Install Homebrew dependencies
       run: |
         brew bundle --verbose --file=Misc/Brewfile
